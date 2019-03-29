@@ -1,0 +1,11 @@
+[user]
+	name = Long Do
+	email = 33006592+longpdo@users.noreply.github.com
+[core]
+	editor = code --wait
+[diff]
+    tool = default-difftool
+[difftool "default-difftool"]
+    cmd = code --wait --diff $LOCAL $REMOTE
+[github]
+	user = longpdo
