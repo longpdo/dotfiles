@@ -17,3 +17,5 @@
     cmd = code --wait --diff $LOCAL $REMOTE
 [github]
 	user = longpdo
+[http]
+	sslCAInfo = /Users/example-user/Dropbox/cert/tb.cer
