@@ -24,3 +24,5 @@ _info "Running cleanup.sh"
 
 _info "Running rebuild-github-pages.sh"
 /Users/example-user/dev/dotfiles/scripts/daily/rebuild-github-pages.sh
+
+# TODO send mail on error log
