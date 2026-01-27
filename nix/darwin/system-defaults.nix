@@ -35,7 +35,7 @@
       FXEnableExtensionChangeWarning = false;    # don't nag when changing file extensions
 
       FXPreferredViewStyle = "Nlsv";             # default view: list (Nlsv)
-      NewWindowTarget = "PfLo";                  # new Finder windows target
+      NewWindowTarget = "Home";                  # new Finder windows target
       NewWindowTargetPath = "file:///Users/example-user/Downloads/";
 
       ShowPathbar = true;                        # show path bar
