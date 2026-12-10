@@ -12,9 +12,9 @@ main() {
   brew update
   ok "brew update completed"
 
-  log "Upgrading installed formulae and casks"
-  brew upgrade
-  ok "brew upgrade completed"
+  log "Upgrading installed formulae"
+  brew upgrade --greedy
+  ok "brew upgrade for formulae completed"
 
   log "Removing unused dependencies"
   brew autoremove || true
@@ -29,6 +29,10 @@ main() {
   else
     warn "brew doctor reported issues (often informational)"
   fi
+
+  log "Checking if there are any remaining outdated brews or casks"
+  brew outdated --greedy
+  brew outdated --cask --greedy
 
   ok "Homebrew maintenance complete"
 }

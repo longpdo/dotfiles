@@ -21,9 +21,7 @@ fi
 # ------------------------------------------------------------
 # Variables
 # ------------------------------------------------------------
-if command -v code >/dev/null 2>&1; then
-  export EDITOR='code'
-elif command -v nvim >/dev/null 2>&1; then
+if command -v nvim >/dev/null 2>&1; then
   export EDITOR='nvim'
 else
   export EDITOR='vim'
