@@ -92,7 +92,6 @@ main() {
   run "$SCRIPT_DIR/install-microsoft-word.sh"
   run "$SCRIPT_DIR/install-obs.sh"                          # screen recorder
   run "$SCRIPT_DIR/install-obsidian.sh"                     # notes
-  run "$SCRIPT_DIR/install-pgadmin4.sh"                     # Postgres client
   run "$SCRIPT_DIR/install-slack.sh"                        # chat client
   run "$SCRIPT_DIR/install-tailscale.sh"                    # vpn
   run "$SCRIPT_DIR/install-vscode.sh"                       # text editor
