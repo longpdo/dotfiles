@@ -21,14 +21,11 @@ export FZF_DEFAULT_OPTS="--reverse --border --exact --ansi \
 
 export FZF_COMPLETION_OPTS="--reverse --border --exact --height 40%"
 
+# ------------------------------------------------------------
 # fzf completion + keybindings
-if [[ -n "$IS_MAC" ]] && command -v brew >/dev/null 2>&1; then
-  fzf_base="$(brew --prefix fzf 2>/dev/null)"
-  [[ -r "$fzf_base/shell/completion.zsh" ]] && source "$fzf_base/shell/completion.zsh"
-  [[ -r "$fzf_base/shell/key-bindings.zsh" ]] && source "$fzf_base/shell/key-bindings.zsh"
-elif [[ -r "/usr/share/fzf/key-bindings.zsh" ]]; then
-  source "/usr/share/fzf/key-bindings.zsh"
-  [[ -r "/usr/share/fzf/completion.zsh" ]] && source "/usr/share/fzf/completion.zsh"
+# ------------------------------------------------------------
+if command -v fzf >/dev/null 2>&1; then
+  source <(fzf --zsh)
 fi
 
 # ------------------------------------------------------------

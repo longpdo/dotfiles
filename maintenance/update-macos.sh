@@ -6,32 +6,33 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/common.sh"
 
 main() {
   require_macos
-
-  log "Requesting sudo privileges (for macOS updates)"
-  sudo -v
-
-  # Keep sudo alive during the run
-  while true; do
-    sudo -v
-    sleep 30
-  done >/dev/null 2>&1 &
-  SUDO_KEEPALIVE_PID=$!
-  trap 'kill "$SUDO_KEEPALIVE_PID" >/dev/null 2>&1 || true' EXIT
+  require_non_root
 
   log "Checking macOS software updates"
-  local out
-  out="$(softwareupdate -l 2>&1 || true)"
 
-  if echo "$out" | grep -q "No new software available"; then
+  local out
+  if ! out="$(LC_ALL=C softwareupdate -l 2>&1)"; then
+    warn "Could not check macOS software updates"
+    printf '%s\n' "$out"
+    return 1
+  fi
+
+  printf '%s\n' "$out"
+
+  if [[ "$out" == *"No new software available"* ]]; then
     ok "macOS is up to date"
-    ok "macOS maintenance complete"
     return 0
   fi
 
-  changed "macOS updates available"
+  sudo_init optional "Install available macOS updates? [y/N] "
+
+  if ! sudo_available; then
+    warn "Skipping macOS updates"
+    return 0
+  fi
+
   log "Installing macOS updates (may require restart)"
-  sudo softwareupdate -ia --verbose
-  changed "macOS updates installed (if applicable)"
+  sudo -n softwareupdate -ia --verbose
 
   ok "macOS maintenance complete"
 }

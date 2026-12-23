@@ -1,14 +1,41 @@
+# shellcheck shell=bash
+
+brew_find() {
+  if have brew; then
+    command -v brew
+  elif [[ -x /opt/homebrew/bin/brew ]]; then
+    printf '%s\n' "/opt/homebrew/bin/brew"
+  elif [[ -x /usr/local/bin/brew ]]; then
+    printf '%s\n' "/usr/local/bin/brew"
+  else
+    return 1
+  fi
+}
+
+brew_init() {
+  local brew_bin
+  brew_bin="$(brew_find)" || fail "Homebrew is not installed"
+
+  eval "$("$brew_bin" shellenv)"
+}
+
 brew_ensure() {
   local name="$1"; shift || true
 
-  local kind="formula"   # formula | cask
-  local app_path=""      # optional (only for casks)
+  local kind="formula"
+  local app_path=""
+
+  brew_init
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --cask)     kind="cask"; shift ;;
       --formula)  kind="formula"; shift ;;
-      --app-path) app_path="${2:-}"; shift 2 ;;
+      --app-path)
+        [[ $# -ge 2 ]] || fail "Missing value for --app-path"
+        app_path="$2"
+        shift 2
+        ;;
       *)
         fail "brew_ensure: unknown argument: $1"
         ;;
@@ -34,7 +61,7 @@ brew_ensure() {
     if brew list --formula "$name" >/dev/null 2>&1; then
       ok "$name already installed"
     else
-      brew install "$name"
+      brew install --formula "$name"
       changed "$name installed"
     fi
   fi

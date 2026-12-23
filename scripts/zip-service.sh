@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 set -euo pipefail
+umask 077
 
 REMOTE="origin"
 
@@ -11,11 +12,6 @@ EXPORT_DIR="$SERVICES_DIR/.chatgpt-exports"
 usage() {
     echo "Usage:"
     echo "  $(basename "$0") <service>"
-    echo
-    echo "Examples:"
-    echo "  $(basename "$0") acceptance"
-    echo "  $(basename "$0") file-operation"
-    echo "  $(basename "$0") example-service"
 }
 
 detect_default_branch() {
@@ -55,7 +51,7 @@ detect_default_branch() {
 cleanup_exported_repo() {
     local repo="$1"
 
-    # Directories that should never be sent to ChatGPT.
+    # Exclude unnecessary directories.
     find "$repo" -type d \
         \( \
             -name ".git" \
@@ -75,7 +71,7 @@ cleanup_exported_repo() {
         -exec rm -rf {} +
 
     # Generated / temporary / potentially sensitive files.
-    find "$repo" -type f \
+    find "$repo" \( -type f -o -type l \) \
         \( \
             -name "*.class" \
             -o -name "*.jar" \
@@ -86,6 +82,17 @@ cleanup_exported_repo() {
             -o -name ".DS_Store" \
             -o -name ".env" \
             -o -name ".env.*" \
+            -o -name "*.key" \
+            -o -name "*.pem" \
+            -o -name "*.p12" \
+            -o -name "*.pfx" \
+            -o -name "*.jks" \
+            -o -name "*.keystore" \
+            -o -name "id_rsa" \
+            -o -name "id_ed25519" \
+            -o -name ".netrc" \
+            -o -name ".npmrc" \
+            -o -name ".htpasswd" \
         \) \
         -delete
 }
@@ -96,6 +103,12 @@ if [[ $# -ne 1 ]]; then
 fi
 
 SERVICE="$1"
+
+if [[ ! "$SERVICE" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]; then
+    echo "ERROR: invalid service name." >&2
+    exit 1
+fi
+
 SERVICE_DIR="$SERVICES_DIR/$SERVICE"
 
 if [[ ! -d "$SERVICE_DIR" ]]; then
@@ -150,8 +163,7 @@ for repo in "$SERVICE_DIR"/*; do
 
     [[ -d "$repo" ]] || continue
 
-    if ! git -C "$repo" rev-parse \
-        --is-inside-work-tree >/dev/null 2>&1; then
+    if [[ ! -e "$repo/.git" ]]; then
         echo "Skipping non-Git directory:"
         echo "  $(basename "$repo")"
         continue
@@ -249,8 +261,7 @@ if [[ "$repo_count" -eq 0 ]]; then
 fi
 
 ZIP_FILE="$EXPORT_DIR/$SERVICE.zip"
-
-rm -f "$ZIP_FILE"
+TEMP_ZIP="$TEMP_DIR/$SERVICE.zip"
 
 echo
 echo "=================================================="
@@ -259,8 +270,13 @@ echo "=================================================="
 
 (
     cd "$TEMP_DIR"
-    zip -qry "$ZIP_FILE" "$SERVICE"
+    zip -qry "$TEMP_ZIP" "$SERVICE"
 )
+
+# Verify archive integrity before replacing the previous export.
+unzip -tq "$TEMP_ZIP" >/dev/null
+
+mv -f "$TEMP_ZIP" "$ZIP_FILE"
 
 echo
 echo "=================================================="

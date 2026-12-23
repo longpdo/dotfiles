@@ -1,3 +1,5 @@
+# shellcheck shell=bash
+
 remove_quarantine_if_present() {
   local app_path="$1"
   local app_name

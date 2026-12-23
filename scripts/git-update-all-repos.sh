@@ -172,6 +172,8 @@ has_unfinished_operation() {
         [[ -f "$git_dir/BISECT_LOG" ]]
 }
 
+# Invoked indirectly via trap on SIGINT and SIGTERM.
+# shellcheck disable=SC2329
 handle_interrupt() {
     printf '\nInterrupted.\n' >&2
 

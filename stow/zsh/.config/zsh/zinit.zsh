@@ -1,15 +1,21 @@
 # ------------------------------------------------------------
 # Zinit
 # ------------------------------------------------------------
-# Try common locations (macOS brew, Linux package, local)
-if command -v brew >/dev/null 2>&1 && [[ -r "$(brew --prefix zinit 2>/dev/null)/zinit.zsh" ]]; then
-  source "$(brew --prefix zinit)/zinit.zsh"
+if (( IS_MAC )) &&
+   [[ -n "${HOMEBREW_PREFIX:-}" ]] &&
+   [[ -r "$HOMEBREW_PREFIX/opt/zinit/zinit.zsh" ]]; then
+
+  source "$HOMEBREW_PREFIX/opt/zinit/zinit.zsh"
+
 elif [[ -r "/usr/share/zinit/zinit.zsh" ]]; then
   source "/usr/share/zinit/zinit.zsh"
+
 elif [[ -r "$HOME/.local/share/zinit/zinit.git/zinit.zsh" ]]; then
   source "$HOME/.local/share/zinit/zinit.git/zinit.zsh"
+
 else
   echo "zinit not found; skipping plugin loading" >&2
+  return 0
 fi
 
 # ------------------------------------------------------------
