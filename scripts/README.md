@@ -6,8 +6,10 @@ Standalone utility scripts for development and repository maintenance.
 
 | Script | Description |
 | --- | --- |
+| [`check-endpoint.sh`](check-endpoint.sh) | Diagnose HTTP endpoints, network connectivity and TLS certificates |
 | [`chmod-x-scripts.sh`](chmod-x-scripts.sh) | Make shell scripts executable |
 | [`doctor.sh`](doctor.sh) | Validate the host development environment |
+| [`git-clone-all-repos.sh`](git-clone-all-repos.sh) | Clone repositories from a private manifest |
 | [`git-status-all-repos.sh`](git-status-all-repos.sh) | Check the status of local Git repositories recursively |
 | [`git-update-all-repos.sh`](git-update-all-repos.sh) | Update multiple local Git repositories |
 | [`lint-scripts.sh`](lint-scripts.sh) | Validate Bash syntax and run ShellCheck |
@@ -136,6 +138,39 @@ Restore executable permissions where necessary:
 ```
 
 This script requires Ripgrep.
+
+## Endpoint Diagnostics
+
+Check network connectivity, HTTP response times and TLS certificates:
+
+```bash
+./scripts/check-endpoint.sh https://github.com
+```
+
+Specify an expected HTTP status if necessary:
+
+```bash
+./scripts/check-endpoint.sh https://api.example.com/resource 401
+```
+
+TLS diagnostics are automatically performed for HTTPS endpoints.
+
+## Repository Cloning
+
+Clone repositories from a tab-separated manifest:
+
+```bash
+./scripts/git-clone-all-repos.sh ~/dev ~/.git-repositories.tsv
+```
+
+Preview the operation:
+
+```bash
+./scripts/git-clone-all-repos.sh --dry-run ~/dev ~/.git-repositories.tsv
+```
+
+Existing repositories are preserved. Keep private repository manifests
+outside this repository.
 
 ---
 
