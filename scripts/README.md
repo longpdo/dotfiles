@@ -7,6 +7,8 @@ Standalone utility scripts for development and repository maintenance.
 | Script | Description |
 | --- | --- |
 | [`chmod-x-scripts.sh`](chmod-x-scripts.sh) | Make shell scripts executable |
+| [`doctor.sh`](doctor.sh) | Validate the host development environment |
+| [`git-status-all-repos.sh`](git-status-all-repos.sh) | Check the status of local Git repositories recursively |
 | [`git-update-all-repos.sh`](git-update-all-repos.sh) | Update multiple local Git repositories |
 | [`lint-scripts.sh`](lint-scripts.sh) | Validate Bash syntax and run ShellCheck |
 | [`rebuild-github-pages.sh`](rebuild-github-pages.sh) | Trigger GitHub Pages builds |
@@ -14,6 +16,47 @@ Standalone utility scripts for development and repository maintenance.
 | [`zip-service.sh`](zip-service.sh) | Export service repositories as a ZIP snapshot |
 
 All commands below are intended to be executed from the repository root.
+
+## Environment Diagnostics
+
+Check the development environment, CLI tools, Java, Git configuration
+and managed dotfiles:
+
+```bash
+./scripts/doctor.sh
+```
+
+The host profile is detected automatically but can also be specified
+explicitly:
+
+```bash
+./scripts/doctor.sh wolf
+```
+
+The script performs diagnostic checks without modifying the system.
+
+## Git Repository Status
+
+Check local Git repositories recursively:
+
+```bash
+./scripts/git-status-all-repos.sh ~/dev
+```
+
+Show only repositories requiring attention:
+
+```bash
+./scripts/git-status-all-repos.sh --issues-only ~/dev
+```
+
+Refresh remote-tracking branches before checking:
+
+```bash
+./scripts/git-status-all-repos.sh --fetch ~/dev
+```
+
+The script reports local changes, ahead/behind counts, missing upstreams,
+detached HEADs and stashes without switching or updating branches.
 
 ## Git Repository Updates
 
