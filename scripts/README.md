@@ -39,9 +39,11 @@ It excludes common build artifacts, temporary files and potentially sensitive fi
 
 ## GitHub Pages
 
-The GitHub Pages rebuild script requires a GitHub token and currently contains personal repository names and an absolute configuration path.
+The GitHub Pages rebuild script requires a `GITHUB_TOKEN` in
+the repository's `.env` file.
 
-Adjust these settings before using it in another environment.
+Adjust the configured repository names before using it
+in another environment.
 
 ## Script Validation
 
