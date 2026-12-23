@@ -1,19 +1,66 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-# Trigger new builds for repositories deployed on Github Pages
+# shellcheck source=../lib/common.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/common.sh"
 
-# Log Helper
-_ok() { echo -e "\033[32m[OK]\033[0m $1" ; }
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# Load GITHUB_TOKEN from .env
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export "$(grep -E -v '^#' "$SCRIPT_DIR/../.env" | xargs)"
+main() {
+  require_cmd curl
 
-# Declare repositories, where new build should be triggered
-declare -a _repositories=("longpdo.github.io" "neumorphism")
+  if [[ -z "${GITHUB_TOKEN:-}" && -r "$ROOT_DIR/.env" ]]; then
+    # shellcheck source=/dev/null
+    source "$ROOT_DIR/.env"
+  fi
 
-# For every declared repository
-for repo in "${_repositories[@]}"; do
-  # Trigger new build and log on success
-  curl --silent --output /dev/null --show-error -u longpdo:"$GITHUB_TOKEN" -X POST https://api.github.com/repos/longpdo/"$repo"/pages/builds && _ok "triggered new build of $repo"
-done
+  if [[ -z "${GITHUB_TOKEN:-}" ]]; then
+    warn "GITHUB_TOKEN is not configured"
+    return 1
+  fi
+
+  local owner="longpdo"
+  local repositories=(
+    "longpdo.github.io"
+    "neumorphism"
+  )
+
+  local repo
+  local status
+  local failed=0
+
+  log "Triggering GitHub Pages builds"
+
+  for repo in "${repositories[@]}"; do
+    log "Requesting build for $repo"
+
+    if status="$(
+      printf 'Authorization: Bearer %s\n' "$GITHUB_TOKEN" |
+        curl --disable \
+          --silent \
+          --show-error \
+          --connect-timeout 10 \
+          --max-time 60 \
+          --output /dev/null \
+          --write-out '%{http_code}' \
+          --request POST \
+          --header @- \
+          --header 'Accept: application/vnd.github+json' \
+          "https://api.github.com/repos/$owner/$repo/pages/builds"
+    )" && [[ "$status" == "201" ]]; then
+      ok "Build queued for $repo"
+    else
+      warn "Build request failed for $repo (HTTP ${status:-unknown})"
+      failed=$((failed + 1))
+    fi
+  done
+
+  if (( failed > 0 )); then
+    warn "$failed build requests failed"
+    return 1
+  fi
+
+  ok "All GitHub Pages builds requested"
+}
+
+main "$@"
