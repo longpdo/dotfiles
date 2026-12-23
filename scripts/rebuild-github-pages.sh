@@ -6,7 +6,8 @@
 _ok() { echo -e "\033[32m[OK]\033[0m $1" ; }
 
 # Load GITHUB_TOKEN from .env
-export "$(grep -E -v '^#' "/Users/example-user/dev/dotfiles/.env" | xargs)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export "$(grep -E -v '^#' "$SCRIPT_DIR/../.env" | xargs)"
 
 # Declare repositories, where new build should be triggered
 declare -a _repositories=("longpdo.github.io" "neumorphism")

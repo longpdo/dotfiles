@@ -78,7 +78,7 @@ Quickly browse and execute repository scripts using FZF.
 
 **Keyboard shortcut:** `Ctrl + X`
 
-![FZF script launcher](img/fzf-script-launcher.gif)
+![FZF script launcher](img/fzf-launcher.gif)
 
 ## License
 

@@ -2,7 +2,10 @@
 .DS_Store
 .idea
 .vscode
+.private/
 .env
+.env.*
+!.env.example
 .private/
 
 # Thumbnail cache files
@@ -18,7 +21,6 @@ Brewfile
 tempCodeRunnerFile.sh
 
 # Environments
-.env
 .venv
 env/
 venv/

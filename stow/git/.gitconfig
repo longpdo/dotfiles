@@ -23,7 +23,10 @@
 	enabled = true           # Record and reuse conflict resolutions
 	autoupdate = true        # Apply stored conflict resolutions automatically
 
+[user]
+    name = longpdo
+    email = 33006592+longpdo@users.noreply.github.com
 
-
-
-
+# Optional local overrides
+[include]
+    path = ~/.gitconfig.local

@@ -59,7 +59,7 @@ The custom `fzf-script-launcher` shell widget provides quick access to repositor
 
 **Keyboard shortcut:** `Ctrl + X`
 
-![FZF script launcher](../img/fzf-script-launcher.gif)
+![FZF script launcher](../img/fzf-launcher.gif)
 
 The launcher uses `~/dev/dotfiles` as its default repository location.
 
