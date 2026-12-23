@@ -1,147 +1,85 @@
-# dotfiles <!-- omit in toc -->
+# dotfiles
 
-> This repository contains my own macOS configuration. The scripts are not written to work for everybody, due to some absolute paths, but you can take inspiration to see how I work or reuse some of the bash functions and snippets.
+My personal development environment, system configuration and utility scripts for macOS and Linux.
 
 [![Open Issues](https://badgen.net/github/open-issues/longpdo/dotfiles)](https://github.com/longpdo/dotfiles/issues)
 [![License](https://badgen.net/github/license/longpdo/dotfiles)](LICENSE)
 
-<!-- TABLE OF CONTENTS -->
-## Table of Contents <!-- omit in toc -->
+## Supported Hosts
 
-* [About The Project](#about-the-project)
-  * [Directory structure](#directory-structure)
-  * [Scripts](#scripts)
-    * [Brew Scripts](#brew-scripts)
-    * [Daily Scripts](#daily-scripts)
-    * [Git Scripts](#git-scripts)
-    * [PDF Scripts](#pdf-scripts)
-    * [Remaining Scripts](#remaining-scripts)
-* [Getting Started](#getting-started)
-* [Usage](#usage)
-* [Manual Changes](#manual-changes)
-* [Work Related Manual Changes](#work-related-manual-changes)
-* [License](#license)
+| Host | Operating System | Purpose |
+| --- | --- | --- |
+| `fox` | macOS | Personal Mac |
+| `wolf` | macOS | Development VM |
+| `dog` | macOS | Work Mac |
+| `tux` | CachyOS / KDE Plasma | Personal Linux |
 
-<!-- About The Project -->
-## About The Project
+## Features
 
-This repository includes greatly customized [zsh](http://zsh.sourceforge.net/) with [Antibody](https://github.com/getantibody/antibody) featuring auto-completion, [syntax highlighting](https://github.com/zdharma/fast-syntax-highlighting), [autopair](https://github.com/hlissner/zsh-autopair) and a [Pure](https://github.com/sindresorhus/pure) [Powerlevel10k](https://github.com/romkatv/powerlevel10k) theme. Also, a one-liner install leverages Brew and mackup to setup an entire macOS environment.
+- Host-specific bootstrapping
+- Cross-platform software installers
+- Native macOS and KDE Plasma configuration
+- Shared Zsh, Ghostty, Git and Starship configurations
+- Dotfiles management with GNU Stow
+- System and package maintenance
+- Interactive script launcher powered by FZF
 
-### Directory structure
+## Repository Structure
 
-* `config` contains the configurations files, e.g. for **zsh** and **git**.
-  * Other configurations files are backed up via [mackup](https://github.com/lra/mackup)
+| Directory | Description |
+| --- | --- |
+| [`bootstrap/`](bootstrap/README.md) | Software installation and system configuration |
+| `lib/` | Shared script libraries |
+| [`maintenance/`](maintenance/README.md) | System and package updates |
+| [`scripts/`](scripts/README.md) | Utility scripts |
+| [`stow/`](stow/README.md) | Shared application and shell configurations |
 
-> Preview of iTerm2 with Pure theme running the [history-search-multi-word](https://github.com/zdharma/history-search-multi-word) zsh plugin
-
-![iTerm Preview](/img/iterm.png)
-
-* `scripts` contains my common used shell scripts.
-  * My workflow uses the self-written `fzf-script-launcher` function to quickly call every binary inside the *scripts* folder (except the scripts inside *_templates* and *setup* folders).
-  * Keybinding of the shell widget for the `fzf-script-launcher` function is Ctrl + X
-  * Scripts are all linted using [shellcheck](https://github.com/koalaman/shellcheck).
-  * Warning: **Do not just run any script blindly, check what they do first.**
-
-> Demo of the `fzf-script-launcher` browsing through the available scripts and using the selected git-log.sh afterwards
-
-![fzf script launcher](/img/fzf-script-launcher.gif)
-
-### Scripts
-
-#### Brew Scripts
-
-| Script            | Description
-| ----------------- | -----------
-| brew-cask.sh      | Browse all available brew casks with options to install / uninstall / open the webpage
-| brew-install.sh   | Browse all available brew formulas with the option to install selected brews
-| brew-uninstall.sh | Browse all installed brew formulas with the option to uninstall selected brews
-
-#### Daily Scripts
-
-| Script                  | Description
-| ----------------------- | -----------
-| _cronjob.sh             | Runs all daily scripts, configured with crontab to run automatically at 23:30
-| backup.sh               | Backing up current configurations with mackup
-| cleanup.sh              | Cleaning up tmp files
-| rebuild-github-pages.sh | Trigger new builds for repositories deployed on Github Pages
-| update.sh               | Updating software packages (brews, casks, antibody plugins, App Store apps, Ruby gems)
-
-#### Git Scripts
-
-| Script                  | Description
-| ----------------------- | -----------
-| git-add.sh              | Add files interactively to git version control
-| git-checkout-branch.sh  | Checkout branch from a list of local and remote branches
-| git-cleanup-branches.sh | Remove local branches, which do not exist on remote anymore
-| git-diff.sh             | Show changes of current modified files to their version at HEAD
-| git-ignore.sh           | Create .gitignore template file pulled from gitignore.io
-| git-log.sh              | Browse through git commit log
-| git-unstage.sh          | Unstage files interactively from the next commit
-
-#### PDF Scripts
-
-| Script                      | Description
-| --------------------------- | -----------
-| _cronjob-get-pdfs.sh        | Runs every 30 min to check synced Dropbox folders for new files and move them
-| rename-broker-statements.sh | Rename broker statements and move/sort them to the right portfolio folder
-
-#### Remaining Scripts
-
-| Script                | Description
-| --------------------- | -----------
-| chmod-x-scripts.sh    | Change sh scripts with 644 permissions to 755 permissions
-| extract-archives.sh   | Extract all archives found in the working directory and remove them afterwards
-| remove-media.sh       | Remove media files when the duration of the file is shorter than _DURATION in seconds
-| setup-flutter.sh      | Setup complete Flutter development environment
-| shellcheck-scripts.sh | Analyse all shell scripts at dotfiles/scripts with ShellCheck
-
-<!-- GETTING STARTED -->
 ## Getting Started
 
-1: Fork the repository (using the `Fork` button at the top)
-
-2: Clone the repository
-
-```sh
-# Replace {YOUR_USERNAME} with your actual username
-git clone https://github.com/{YOUR_USERNAME}/dotfiles.git
+```bash
+mkdir -p ~/dev
+git clone https://github.com/longpdo/dotfiles.git ~/dev/dotfiles
+cd ~/dev/dotfiles
 ```
 
-<!-- USAGE EXAMPLES -->
-## Usage
-
-Inside the `scripts/setup` folder I have some scripts to quickly setup my entire dev environment with all necessary software and configurations from a fresh macOS installation. There are four basic setup scripts:
-
-* `init.sh` - installs macOS software updates, [Xcode](https://developer.apple.com/xcode/), [Homebrew](https://brew.sh/), [Dropbox](https://www.dropbox.com/)
-* `brew.sh` - installs [zsh](http://zsh.sourceforge.net/) and [brew](https://formulae.brew.sh/formula/), [brew cask](https://formulae.brew.sh/cask/), **npm** and **ruby** packages
-* `macos.sh` - setting configurations for macOS applications like *Preferences*, *Dock*, *Finder*, *Mail*, *SystemUIServer*, etc.
-* `config.sh` - setting configurations for remaining applications
-
-One-liner to setup everything. This will run all four scripts.
+Run the bootstrap script corresponding to the target host:
 
 ```bash
-./setup.sh all
+./bootstrap/bootstrap-{name}.sh
 ```
 
-To exclude the execution of one script, exclude it from the arguments.
+> [!IMPORTANT]
+> This repository is tailored to my personal workflow and machines. Review the scripts before execution and do not run the entire bootstrap as root.
+
+> [!WARNING]
+> Linux support is currently experimental.
+
+See the [bootstrap documentation](bootstrap/README.md) for prerequisites, individual installers and system configuration.
+
+## Quick Reference
 
 ```bash
-# e.g. to just install software - run only init and brew
-./setup.sh init brew
+# Apply dotfiles
+./stow/stow-all.sh
+
+# Preview dotfiles changes
+./stow/stow-all.sh --dry-run
+
+# Run maintenance
+./maintenance/update-all.sh
+
+# Validate shell scripts
+./scripts/lint-scripts.sh
 ```
 
-## Manual Changes
+## Script Launcher
 
-* Deactivate automatic screen brightness for the retina display
-* Never deactivate monitor if plugged in
-* Requiring password immediately after sleep begins (defaults write does not work since macOS 10.13.4)
-* Finder: remove (recently used, iCloud, tags, cds, bonjour-computer) from the sidebar
+Quickly browse and execute repository scripts using FZF.
 
-## Work Related Manual Changes
+**Keyboard shortcut:** `Ctrl + X`
 
-* Add work signature to mail
+![FZF script launcher](img/fzf-script-launcher.gif)
 
-<!-- LICENSE -->
 ## License
 
-Distributed under the MIT License. See `LICENSE` for more information.
+Distributed under the MIT License. See [LICENSE](LICENSE) for more information.
