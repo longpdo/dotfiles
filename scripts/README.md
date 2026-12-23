@@ -10,6 +10,7 @@ Standalone utility scripts for development and repository maintenance.
 | [`git-update-all-repos.sh`](git-update-all-repos.sh) | Update multiple local Git repositories |
 | [`lint-scripts.sh`](lint-scripts.sh) | Validate Bash syntax and run ShellCheck |
 | [`rebuild-github-pages.sh`](rebuild-github-pages.sh) | Trigger GitHub Pages builds |
+| [`scan-secrets.sh`](scan-secrets.sh) | Scan files and Git history for secrets |
 | [`zip-service.sh`](zip-service.sh) | Export service repositories as a ZIP snapshot |
 
 All commands below are intended to be executed from the repository root.
@@ -51,6 +52,11 @@ The services directory is optional and defaults to the script's location.
 > The filtering is not a substitute for secret scanning or manual review.
 > Always verify exported contents before sharing them, particularly
 > when working with proprietary source code.
+
+Gitleaks is required to scan the exported snapshot for potential
+secrets before creating the ZIP archive.
+
+The export is aborted if secrets are detected or scanning fails.
 
 ## GitHub Pages
 

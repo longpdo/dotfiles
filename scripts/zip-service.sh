@@ -111,6 +111,11 @@ if [[ ! -d "$SERVICE_DIR" ]]; then
     exit 1
 fi
 
+if ! command -v gitleaks >/dev/null 2>&1; then
+    echo "ERROR: Gitleaks is required for secret scanning." >&2
+    exit 1
+fi
+
 mkdir -p "$EXPORT_DIR"
 
 TEMP_DIR="$(
@@ -223,6 +228,32 @@ if [[ "$repo_count" -eq 0 ]]; then
     echo
     echo "ERROR: no Git repositories found in:"
     echo "  $SERVICE_DIR"
+    exit 1
+fi
+
+echo
+echo "=================================================="
+echo "Scanning snapshot for secrets"
+echo "=================================================="
+
+if gitleaks dir \
+    --redact=100 \
+    --verbose \
+    --no-banner \
+    --exit-code 10 \
+    "$SNAPSHOT_ROOT"; then
+
+    echo "No secrets detected."
+else
+    status=$?
+
+    if [[ "$status" -eq 10 ]]; then
+        echo "ERROR: potential secrets detected." >&2
+    else
+        echo "ERROR: secret scanning failed (exit code $status)." >&2
+    fi
+
+    echo "Export aborted. Previous archive remains unchanged." >&2
     exit 1
 fi
 
