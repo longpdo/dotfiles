@@ -65,6 +65,30 @@ if (( IS_MAC )) && [[ -n "${HOMEBREW_PREFIX:-}" ]]; then
 
 fi
 
+# ------------------------------------------------------------
+# Linux tool bins (Linux only)
+# ------------------------------------------------------------
+if (( IS_LINUX )); then
+
+  # RubyGems executables (Jekyll, Bundler, etc.)
+  if command -v ruby >/dev/null 2>&1; then
+    ruby_gem_bin="$(ruby -r rubygems -e 'puts Gem.user_dir')/bin"
+
+    if [[ -d "$ruby_gem_bin" ]]; then
+      path=("$ruby_gem_bin" $path)
+    fi
+
+    unset ruby_gem_bin
+  fi
+
+  # Java 21
+  if [[ -d /usr/lib/jvm/java-21-openjdk ]]; then
+    export JAVA_HOME="/usr/lib/jvm/java-21-openjdk"
+    path=("$JAVA_HOME/bin" $path)
+  fi
+
+fi
+
 export PATH
 
 # ------------------------------------------------------------

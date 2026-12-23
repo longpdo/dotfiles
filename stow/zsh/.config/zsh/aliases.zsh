@@ -41,8 +41,10 @@ if command -v bat >/dev/null 2>&1; then
   alias cat='bat --paging=never'
 fi
 
-if command -v trash >/dev/null 2>&1; then
+if (( IS_MAC )) && command -v trash >/dev/null 2>&1; then
   alias rm='trash -v'
+elif (( IS_LINUX )) && command -v trash-put >/dev/null 2>&1; then
+  alias rm='trash-put -v'
 fi
 
 if command -v nvim >/dev/null 2>&1; then

@@ -20,3 +20,9 @@ source "$LIB_DIR/macos/quarantine.sh"
 
 # shellcheck source=macos/brew.sh
 source "$LIB_DIR/macos/brew.sh"
+
+# shellcheck source=linux/pacman.sh
+source "$LIB_DIR/linux/pacman.sh"
+
+# shellcheck source=linux/aur.sh
+source "$LIB_DIR/linux/aur.sh"
