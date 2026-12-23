@@ -6,46 +6,23 @@ umask 077
 REMOTE="origin"
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-SERVICES_DIR="$SCRIPT_DIR"
-EXPORT_DIR="$SERVICES_DIR/.chatgpt-exports"
 
 usage() {
     echo "Usage:"
-    echo "  $(basename "$0") <service>"
+    echo "  $(basename "$0") <service> [services-dir]"
 }
 
 detect_default_branch() {
     local repo="$1"
     local remote="$2"
-    local remote_head
-    local default_branch
 
-    remote_head="$(
-        git -C "$repo" symbolic-ref \
-            --quiet \
-            --short \
-            "refs/remotes/$remote/HEAD" 2>/dev/null || true
-    )"
-
-    if [[ "$remote_head" == "$remote/"* ]]; then
-        printf '%s\n' "${remote_head#"$remote/"}"
-        return 0
-    fi
-
-    default_branch="$(
-        git -C "$repo" ls-remote --symref "$remote" HEAD 2>/dev/null |
+    git -C "$repo" ls-remote --symref "$remote" HEAD |
         awk '
             $1 == "ref:" && $2 ~ /^refs\/heads\// {
                 sub("^refs/heads/", "", $2)
                 print $2
-                exit
             }
         '
-    )"
-
-    [[ -n "$default_branch" ]] || return 1
-
-    printf '%s\n' "$default_branch"
 }
 
 cleanup_exported_repo() {
@@ -97,12 +74,19 @@ cleanup_exported_repo() {
         -delete
 }
 
-if [[ $# -ne 1 ]]; then
+if [[ $# -lt 1 || $# -gt 2 ]]; then
     usage
     exit 1
 fi
 
 SERVICE="$1"
+
+if ! SERVICES_DIR="$(cd -- "${2:-$SCRIPT_DIR}" && pwd -P)"; then
+    echo "ERROR: invalid services directory." >&2
+    exit 1
+fi
+
+EXPORT_DIR="$SERVICES_DIR/.chatgpt-exports"
 
 if [[ ! "$SERVICE" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]; then
     echo "ERROR: invalid service name." >&2
@@ -130,7 +114,7 @@ fi
 mkdir -p "$EXPORT_DIR"
 
 TEMP_DIR="$(
-    mktemp -d "${TMPDIR:-/tmp}/zip-service.XXXXXX"
+    mktemp -d "$EXPORT_DIR/.zip-service.XXXXXX"
 )"
 
 trap 'rm -rf "$TEMP_DIR"' EXIT
@@ -144,7 +128,7 @@ MANIFEST="$SNAPSHOT_ROOT/_SNAPSHOT.md"
     echo "# Service Snapshot"
     echo
     echo "Service: $SERVICE"
-    echo "Created: $(date -Iseconds)"
+    echo "Created: $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
     echo
     echo "## Repositories"
     echo
@@ -189,40 +173,22 @@ for repo in "$SERVICE_DIR"/*; do
         --prune \
         "$REMOTE"
 
-    default_branch="$(
-        detect_default_branch "$repo" "$REMOTE"
-    )"
-
-    if [[ -z "$default_branch" ]]; then
-        echo "ERROR: could not detect default branch."
+    if ! default_branch="$(detect_default_branch "$repo" "$REMOTE")" ||
+        [[ -z "$default_branch" ]]; then
+        echo "ERROR: could not detect default branch." >&2
         exit 1
     fi
 
-    remote_ref="$REMOTE/$default_branch"
+    remote_ref="refs/remotes/$REMOTE/$default_branch"
 
-    if ! git -C "$repo" show-ref \
-        --verify \
-        --quiet \
-        "refs/remotes/$remote_ref"; then
-
-        echo "ERROR: remote branch '$remote_ref' does not exist."
+    if ! commit="$(git -C "$repo" rev-parse --verify "$remote_ref^{commit}" 2>/dev/null)"; then
+        echo "ERROR: remote branch '$REMOTE/$default_branch' does not exist." >&2
         exit 1
     fi
 
-    commit="$(
-        git -C "$repo" rev-parse "$remote_ref"
-    )"
+    commit_short="$(git -C "$repo" rev-parse --short "$commit")"
 
-    commit_short="$(
-        git -C "$repo" rev-parse --short "$remote_ref"
-    )"
-
-    commit_date="$(
-        git -C "$repo" log \
-            -1 \
-            --format='%cI' \
-            "$remote_ref"
-    )"
+    commit_date="$(git -C "$repo" log -1 --format='%cI' "$commit")"
 
     echo "Default branch: $default_branch"
     echo "Snapshot commit: $commit_short"
@@ -236,7 +202,7 @@ for repo in "$SERVICE_DIR"/*; do
     #
     # The local working tree is NEVER modified.
     #
-    git -C "$repo" archive "$remote_ref" |
+    git -C "$repo" archive "$commit" |
         tar -x -C "$destination"
 
     cleanup_exported_repo "$destination"
