@@ -44,6 +44,7 @@ main() {
   run "$SCRIPT_DIR/install/install-eza.sh"                          # better ls
   run "$SCRIPT_DIR/install/install-fastfetch.sh"                    # better neofetch
   run "$SCRIPT_DIR/install/install-fd.sh"                           # better fd
+  run "$SCRIPT_DIR/install/install-gitleaks.sh"                     # secret scanner
   run "$SCRIPT_DIR/install/install-ripgrep.sh"                      # better grep
   run "$SCRIPT_DIR/install/install-shellcheck.sh"                   # script linter
   run "$SCRIPT_DIR/install/install-tealdeer.sh"                     # better tldr
