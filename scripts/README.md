@@ -10,7 +10,7 @@ Standalone utility scripts for development and repository maintenance.
 | [`git-update-all-repos.sh`](git-update-all-repos.sh) | Update multiple local Git repositories |
 | [`lint-scripts.sh`](lint-scripts.sh) | Validate Bash syntax and run ShellCheck |
 | [`rebuild-github-pages.sh`](rebuild-github-pages.sh) | Trigger GitHub Pages builds |
-| [`zip-service.sh`](zip-service.sh) | Export a Git service repository as a ZIP archive |
+| [`zip-service.sh`](zip-service.sh) | Export service repositories as a ZIP snapshot |
 
 All commands below are intended to be executed from the repository root.
 
@@ -30,12 +30,27 @@ Update repositories:
 
 ## Service Export
 
-The service export script creates a ZIP archive from a repository's remote default branch.
+Create a ZIP snapshot of all Git repositories belonging to a service:
 
-It excludes common build artifacts, temporary files and potentially sensitive file types.
+```bash
+./scripts/zip-service.sh merchant ~/dev/services
+```
+
+The script exports the latest fetched commit from each repository's
+remote default branch without modifying its local working tree.
+
+The archive is stored in `.chatgpt-exports/` and includes a snapshot
+manifest containing branch names, commit hashes and commit dates.
+
+The script excludes common build artifacts, temporary files and
+potentially sensitive file types.
+
+The services directory is optional and defaults to the script's location.
 
 > [!WARNING]
-> The filtering is not a substitute for secret scanning or manual review. Always verify exported contents before sharing them, particularly when working with proprietary source code.
+> The filtering is not a substitute for secret scanning or manual review.
+> Always verify exported contents before sharing them, particularly
+> when working with proprietary source code.
 
 ## GitHub Pages
 
